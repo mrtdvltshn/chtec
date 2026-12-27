@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru" data-theme="paper" data-anchor="red">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Чтец — книги по одному слову</title>
+<meta name="description" content="Читалка для художественной прозы: слова появляются по одному, взгляд остаётся на красной букве. Книги и прогресс хранятся на устройстве.">
+<meta name="theme-color" content="#f3eee3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Чтец">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="preload" href="./fonts/literata-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./css/fonts.css">
+<link rel="stylesheet" href="./css/app.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<main id="main">
+  <section id="library" class="view library" aria-label="Библиотека"></section>
+  <section id="reader" class="view reader" aria-label="Чтение" hidden></section>
+</main>
+<div id="sheets"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="file-input" multiple hidden aria-hidden="true" tabindex="-1">
+<noscript><p style="padding:24px;font-family:sans-serif">Для работы «Чтеца» нужен включённый JavaScript.</p></noscript>
+</body>
+</html>
