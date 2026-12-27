@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: 'Literata'; src: url('../src/fonts/literata-cyrillic.woff2') format('woff2'); font-weight: 400 700; }
+html, body { margin: 0; }
+.icon { --s: 512px; width: var(--s); height: var(--s); background: #f3eee3; position: relative; overflow: hidden; }
+.word { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-54%); text-align: center;
+  font: 700 calc(var(--s) * var(--k, 0.32)) / 1 'Literata', serif; color: #27231e; letter-spacing: -0.01em; }
+.word b { color: #c0301d; font-weight: 700; position: relative; }
+.rule { position: absolute; left: calc(var(--s) * var(--m, 0.1)); right: calc(var(--s) * var(--m, 0.12)); height: calc(var(--s) * 0.012); background: rgb(39 35 30 / 0.34); }
+.rule.t { top: calc(var(--s) * var(--y, 0.25)); } .rule.b { bottom: calc(var(--s) * var(--y, 0.25)); }
+.tick { position: absolute; width: calc(var(--s) * 0.014); height: calc(var(--s) * 0.05); background: rgb(39 35 30 / 0.34); transform: translateX(-50%); }
+.tick.t { top: calc(var(--s) * var(--y, 0.25)); } .tick.b { bottom: calc(var(--s) * var(--y, 0.25)); }
+.icon.mask { --k: 0.27; --m: 0.2; --y: 0.31; }
+</style></head>
+<body>
+<div class="icon" id="icon"><div class="rule t"></div><div class="rule b"></div><div class="tick t"></div><div class="tick b"></div><div class="word">ч<b id="a">т</b>ец</div></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const icon = document.getElementById('icon');
+  icon.style.setProperty('--s', (q.get('s') || 512) + 'px');
+  if (q.get('mask')) icon.classList.add('mask');
+  document.fonts.ready.then(() => {
+    const r = document.getElementById('a').getBoundingClientRect();
+    const x = r.left + r.width / 2 - icon.getBoundingClientRect().left;
+    document.querySelectorAll('.tick').forEach((t) => { t.style.left = x + 'px'; });
+    document.body.dataset.ready = '1';
+  });
+</script>
+</body></html>

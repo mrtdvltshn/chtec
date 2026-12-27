@@ -1,0 +1,93 @@
+import path from 'node:path';
+import { launch } from './pw.mjs';
+import { serve } from './qa-lib.mjs';
+const root = path.resolve('..');
+const shots = path.join(root, 'tmp/shots');
+const server = await serve(path.join(root, 'dist'), 4173);
+const { ctx, browser, cleanup } = await launch();
+const errors = [];
+const page = await ctx.newPage();
+await page.setViewportSize({ width: 390, height: 844 });
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+const shot = (n) => page.screenshot({ path: path.join(shots, n + '.png') });
+const log = (...a) => console.log(...a);
+try {
+  await page.goto('http://127.0.0.1:4173/', { waitUntil: 'load' });
+  await page.waitForSelector('.empty');
+  await page.evaluate(() => document.fonts.ready);
+  await shot('01-empty');
+  log('overflowX', await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth));
+  // пример
+  await page.click('[data-tool="sample"]');
+  await page.waitForSelector('#reader:not([hidden]) .rsvp-c');
+  await page.waitForTimeout(300);
+  await shot('02-reader-paused');
+  log('title', await page.textContent('.rd-titles .t'), '|', await page.textContent('.rd-titles .c'), '|', await page.textContent('.rd-meta'));
+  // чтение
+  await page.click('.rd-stage');
+  await page.waitForSelector('#reader.counting');
+  await shot('03-countdown');
+  await page.waitForSelector('#reader.playing', { timeout: 5000 });
+  await page.waitForTimeout(2500);
+  await shot('04-playing');
+  const w1 = await page.evaluate(() => document.querySelector('.rsvp-anchor').textContent);
+  await page.waitForTimeout(600);
+  const w2 = await page.evaluate(() => document.querySelector('.rsvp-anchor').textContent);
+  log('words advance', w1, '->', w2);
+  await page.click('.rd-stage');
+  await page.waitForSelector('#reader:not(.playing)');
+  await page.waitForTimeout(350);
+  log('after pause', await page.textContent('.rd-meta'), '| scrub', await page.inputValue('.scrub'));
+  await shot('05-paused-after');
+  // лист: текст рядом
+  await page.click('[data-act="context"]');
+  await page.waitForSelector('.sheet-wrap.open .ctx');
+  await page.waitForTimeout(350);
+  await shot('06-context');
+  await page.click('.ctx span[data-w="3"]');
+  await page.waitForTimeout(350);
+  log('after ctx jump scrub', await page.inputValue('.scrub'), 'word', await page.evaluate(() => document.querySelector('.rsvp-anchor').textContent));
+  // оглавление
+  await page.click('[data-act="contents"]');
+  await page.waitForSelector('.sheet-wrap.open .plain-list');
+  await page.waitForTimeout(350);
+  await shot('07-contents');
+  await page.click('[data-tab="marks"]');
+  await page.click('[data-add]');
+  await page.waitForSelector('.item.stack');
+  await page.waitForTimeout(300);
+  await shot('08-bookmarks');
+  await page.click('[data-tab="chapters"]');
+  await page.click('.plain-list li:nth-child(3) .item');
+  await page.waitForTimeout(400);
+  log('after chapter jump', await page.textContent('.rd-titles .c'), await page.textContent('.rd-meta'));
+  // настройки
+  await page.click('[data-act="settings"]');
+  await page.waitForSelector('.sheet-wrap.open .set-group');
+  await page.waitForTimeout(350);
+  await shot('09-settings');
+  await page.click('[data-seg="theme"] [data-v="dark"]');
+  await page.click('[data-seg="anchor"] [data-v="blue"]');
+  await page.evaluate(() => document.querySelector('.sheet-body').scrollTo(0, 99999));
+  await page.waitForTimeout(300);
+  await shot('10-settings-dark-bottom');
+  await page.click('.sheet-head [data-close]');
+  await page.waitForTimeout(350);
+  await shot('11-reader-dark');
+  // QR
+  await page.click('[data-act="qr"]');
+  await page.waitForSelector('.sheet-wrap.open .qr-box svg');
+  await page.waitForTimeout(350);
+  await shot('12-qr');
+  log('code', await page.textContent('.code'));
+  await page.click('.sheet-head [data-close]');
+  await page.waitForTimeout(300);
+  await page.click('[data-act="back"]');
+  await page.waitForSelector('#library:not([hidden]) .now');
+  await page.waitForTimeout(300);
+  await shot('13-library-dark');
+  log('facts', await page.textContent('.facts'));
+} catch (e) { console.log('FAIL', e.message); await shot('99-fail'); }
+console.log('errors:', errors);
+await cleanup(); server.close();

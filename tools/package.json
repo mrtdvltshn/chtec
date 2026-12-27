@@ -1,0 +1,21 @@
+{
+  "name": "chtec-tools",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "jsqr": "^1.4.0",
+    "lucide-static": "^1.96.0",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "serve": "^14.2.8"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "icons": "node make-icons.mjs && node gen-icons.mjs",
+    "qa": "node qa1.mjs && node qa2.mjs && node qa3.mjs"
+  }
+}
